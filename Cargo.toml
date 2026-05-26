@@ -1,0 +1,19 @@
+[package]
+name = "singboot"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+eframe = { version = "0.34.2", default-features = true }
+egui_material_icons = "0.6.0"
+image = { version = "0.25.10", default-features = false, features = ["ico", "png"] }
+rfd = "0.17.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.150"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

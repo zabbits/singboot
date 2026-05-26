@@ -1,0 +1,17 @@
+# Rust build output
+/target/
+/examples/target/
+
+# macOS / editor metadata
+.DS_Store
+/.DS_Store
+*.swp
+*.swo
+*~
+
+# Local runtime state and scratch files
+/cache.db
+/settings.json
+/tailscale/
+*.log
+*.tmp
