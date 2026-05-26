@@ -12,6 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Set up MSVC developer tools
+        uses: ilammy/msvc-dev-cmd@v1
       - name: Build release exe
         run: cargo build --release
       - name: Upload exe
