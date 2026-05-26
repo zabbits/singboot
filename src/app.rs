@@ -1,7 +1,7 @@
 use crate::core::{
     AppTheme, LogBuffer, LogStream, PathValidation, PersistedSettings, RunnerEvent, RunnerState,
-    SingBoxCommandSpec, SingBoxRunner, validate_config_path, validate_data_dir,
-    validate_sing_box_path,
+    SingBoxCommandSpec, SingBoxRunner, normalize_path_input, validate_config_path,
+    validate_data_dir, validate_sing_box_path,
 };
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, FontFamily, FontId, Layout, Pos2, Rect, RichText,
@@ -12,7 +12,6 @@ use egui_material_icons::icons::{
     ICON_DARK_MODE, ICON_FOLDER_OPEN, ICON_HOME, ICON_LIGHT_MODE, ICON_LIST_ALT, ICON_PLAY_ARROW,
     ICON_SETTINGS, ICON_STOP,
 };
-use std::path::PathBuf;
 
 const GREEN: Color32 = Color32::from_rgb(86, 201, 94);
 const RED: Color32 = Color32::from_rgb(236, 91, 91);
@@ -128,9 +127,12 @@ impl SingbootApp {
         match self.runner.state() {
             RunnerState::Running => self.runner.stop(),
             RunnerState::Stopped => {
-                let exe_validation = validate_sing_box_path(&self.settings.sing_box_path);
-                let config_validation = validate_config_path(&self.settings.config_path);
-                let data_validation = validate_data_dir(&self.settings.data_dir);
+                let sing_box_path = normalize_path_input(&self.settings.sing_box_path);
+                let config_path = normalize_path_input(&self.settings.config_path);
+                let data_dir = normalize_path_input(&self.settings.data_dir);
+                let exe_validation = validate_sing_box_path(&sing_box_path);
+                let config_validation = validate_config_path(&config_path);
+                let data_validation = validate_data_dir(&data_dir);
                 if !exe_validation.is_valid() {
                     self.logs.push(
                         LogStream::System,
@@ -155,21 +157,30 @@ impl SingbootApp {
 
                 self.logs.clear();
                 self.logs.push(LogStream::System, "starting sing-box...");
-                let spec = SingBoxCommandSpec::new(
-                    PathBuf::from(&self.settings.sing_box_path),
-                    PathBuf::from(&self.settings.config_path),
-                    PathBuf::from(&self.settings.data_dir),
-                );
+                let spec = SingBoxCommandSpec::new(sing_box_path, config_path, data_dir);
                 self.runner.start(spec);
             }
         }
     }
 
     fn persist_settings(&mut self) {
+        self.normalize_path_settings();
         if let Err(err) = self.settings.save() {
             self.logs
                 .push(LogStream::System, format!("settings save failed: {err}"));
         }
+    }
+
+    fn normalize_path_settings(&mut self) {
+        self.settings.sing_box_path = normalize_path_input(&self.settings.sing_box_path)
+            .display()
+            .to_string();
+        self.settings.config_path = normalize_path_input(&self.settings.config_path)
+            .display()
+            .to_string();
+        self.settings.data_dir = normalize_path_input(&self.settings.data_dir)
+            .display()
+            .to_string();
     }
 
     fn close_app(&mut self, ctx: &egui::Context) {

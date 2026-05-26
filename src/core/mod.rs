@@ -7,5 +7,6 @@ pub use log_buffer::{LogBuffer, LogStream};
 pub use runner::{RunnerEvent, RunnerState, SingBoxCommandSpec, SingBoxRunner};
 pub use settings::{AppTheme, PersistedSettings};
 pub use validation::{
-    PathValidation, validate_config_path, validate_data_dir, validate_sing_box_path,
+    PathValidation, normalize_path_input, validate_config_path, validate_data_dir,
+    validate_sing_box_path,
 };
